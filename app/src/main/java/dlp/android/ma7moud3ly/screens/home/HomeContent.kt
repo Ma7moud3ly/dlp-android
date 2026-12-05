@@ -66,7 +66,7 @@ import dlp.android.ma7moud3ly.ui.appTheme.AppTheme
 import dlp.android.ma7moud3ly.ui.appTheme.borderColor
 import dlp.android.ma7moud3ly.screens.home.dialogs.DownloadDialog
 import dlp.android.ma7moud3ly.screens.home.dialogs.ProgressDialog
-import java.util.Locale
+import androidx.compose.ui.platform.LocalLocale
 
 @Preview(showBackground = true)
 @Composable
@@ -400,7 +400,7 @@ private fun ItemVideoFormat(
         ) {
             Row {
                 Text(
-                    text = info.ext.uppercase(Locale.getDefault()),
+                    text = info.ext.uppercase(LocalLocale.current.platformLocale),
                     color = MaterialTheme.colorScheme.secondary,
                     style = MaterialTheme.typography.bodyMedium
                 )

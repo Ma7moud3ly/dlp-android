@@ -1,17 +1,27 @@
-*.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
-local.properties
+# Gradle / Kotlin
+.gradle/
+.kotlin/
+build/
 
+# Local config
+local.properties
 google-services.json
+
+# IDE
+.idea/
+*.iml
+
+# Native
+.externalNativeBuild/
+.cxx/
+
+# Release outputs and signing
+app/release/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Misc
+captures/
+.DS_Store
