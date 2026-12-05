@@ -32,6 +32,14 @@
     <string name="downloads_empty">No downloads yet!</string>
 
     <string name="about_repo">(github/dlp-android) For suggestions or bug reporting</string>
+    <string name="dlp_update_check">Check for yt-dlp update</string>
+    <string name="dlp_update_checking">Checking for update…</string>
+    <string name="dlp_update_up_to_date">yt-dlp is up to date</string>
+    <string name="dlp_update_available">Update yt-dlp to %s</string>
+    <string name="dlp_update_downloading">Downloading yt-dlp %s…</string>
+    <string name="dlp_update_installed">yt-dlp %s installed. Restart the app to use it.</string>
+    <string name="dlp_update_restart">Restart</string>
+    <string name="dlp_update_failed">Update failed: %s</string>
     <string name="msg_yes">Yes</string>
     <string name="msg_no">No</string>
 </resources>

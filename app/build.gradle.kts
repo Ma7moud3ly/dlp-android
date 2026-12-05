@@ -110,7 +110,8 @@ chaquopy {
         version = "3.11"
 
         pip {
-            install("yt-dlp")
+            // YT_DLP_VERSION pins a version (e.g. to test the in-app update); latest otherwise.
+            install(localProperties.valueOf("YT_DLP_VERSION")?.let { "yt-dlp==$it" } ?: "yt-dlp")
         }
     }
 }

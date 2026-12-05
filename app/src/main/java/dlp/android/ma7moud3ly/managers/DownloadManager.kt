@@ -51,8 +51,11 @@ class DownloadManager private constructor(
         fun init(context: Context, downloadsPath: String) {
             // Starts Python interpreter if not already started
             if (!Python.isStarted()) Python.start(AndroidPlatform(context))
+            val python = Python.getInstance()
+            // Loads an updated yt-dlp, if installed, before (downloader.py) imports it.
+            YtDlpUpdater.init(context, python)
             instance = DownloadManager(
-                python = Python.getInstance(),
+                python = python,
                 downloadsPath = downloadsPath
             )
         }
