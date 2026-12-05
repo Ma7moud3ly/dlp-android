@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
@@ -5,6 +7,20 @@ plugins {
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics)
 }
+
+/**
+ * Signing credentials, read from `local.properties` on a developer machine or
+ * from environment variables on CI (where local.properties doesn't exist).
+ */
+private val localProperties = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }
+        ?.inputStream()?.use { load(it) }
+}
+
+val debugSigning = localProperties.signingCredentials("DEBUG")
+val releaseSigning = localProperties.signingCredentials("RELEASE")
+println("debugSigning = ${debugSigning?.storeFile?.path}")
+println("releaseSigning = ${releaseSigning?.storeFile?.path}")
 
 android {
     namespace = "dlp.android.ma7moud3ly"
@@ -18,8 +34,8 @@ android {
         applicationId = "dlp.android.ma7moud3ly"
         minSdk = 26
         targetSdk = 37
-        versionCode = 6
-        versionName = "7.0"
+        versionCode = localProperties.valueOf("VERSION_CODE")?.toInt() ?: 6
+        versionName = localProperties.valueOf("VERSION_NAME") ?: "7.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -32,13 +48,36 @@ android {
 
     }
 
+    signingConfigs {
+        debugSigning?.let { credentials ->
+            getByName("debug") {
+                storeFile = credentials.storeFile
+                storePassword = credentials.storePassword
+                keyAlias = credentials.keyAlias
+                keyPassword = credentials.keyPassword
+            }
+        }
+        releaseSigning?.let { credentials ->
+            create("release") {
+                storeFile = credentials.storeFile
+                storePassword = credentials.storePassword
+                keyAlias = credentials.keyAlias
+                keyPassword = credentials.keyPassword
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("debug")
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfig = releaseSigning?.let { signingConfigs.getByName("release") }
         }
     }
     compileOptions {
@@ -64,7 +103,10 @@ kotlin {
 
 chaquopy {
     defaultConfig {
-        buildPython("C:/Program Files/Python/python311/python.exe")
+        // Local Python path; on CI Chaquopy finds python3.11 on PATH.
+        "C:/Program Files/Python/python311/python.exe"
+            .takeIf { File(it).exists() }
+            ?.let { buildPython(it) }
         version = "3.11"
 
         pip {
@@ -103,4 +145,37 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
+}
+
+data class SigningCredentials(
+    val storeFile: File,
+    val storePassword: String,
+    val keyAlias: String,
+    val keyPassword: String
+)
+
+/**
+ * Returns [name] from these properties, or from the environment variable of the same name,
+ * or null if neither is set.
+ */
+fun Properties.valueOf(name: String): String? =
+    (getProperty(name) ?: System.getenv(name))?.takeIf { it.isNotBlank() }
+
+/**
+ * Resolves `<PREFIX>_STORE_FILE`, `_STORE_PASSWORD`, `_KEY_ALIAS` and `_KEY_PASSWORD`,
+ * trying each prefix in order so one config can fall back to another.
+ *
+ * Returns null unless every value is present and the keystore exists.
+ */
+fun Properties.signingCredentials(vararg prefixes: String): SigningCredentials? {
+    fun value(key: String): String? = prefixes.firstNotNullOfOrNull { prefix ->
+        valueOf("${prefix}_$key")
+    }
+    return SigningCredentials(
+        storeFile = rootProject.file(value("STORE_FILE") ?: return null)
+            .takeIf { it.exists() } ?: return null,
+        storePassword = value("STORE_PASSWORD") ?: return null,
+        keyAlias = value("KEY_ALIAS") ?: return null,
+        keyPassword = value("KEY_PASSWORD") ?: return null
+    )
 }

@@ -21,6 +21,7 @@ app/release/
 *.aab
 *.jks
 *.keystore
+keys/
 
 # Misc
 captures/
